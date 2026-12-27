@@ -1,0 +1,22 @@
+[package]
+name = "maimai-bridge"
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.93.1"
+publish = false
+
+[lib]
+crate-type = ["cdylib", "rlib"]
+
+[dependencies]
+anyhow = "1"
+fastrand = "2.5"
+hex = "0.4"
+jni = "0.21.1"
+roxmltree = "0.21"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+tokio = { version = "1", features = ["macros", "rt-multi-thread", "sync", "time"] }
+wechat-media = { path = "../../agent-wechat-main/packages/native-client-rust/crates/wechat-media" }
+wechat-protocol = { path = "../../agent-wechat-main/packages/native-client-rust/crates/wechat-protocol", default-features = false }
+zeroize = "1"

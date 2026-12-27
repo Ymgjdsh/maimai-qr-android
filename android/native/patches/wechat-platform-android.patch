@@ -1,0 +1,30 @@
+diff --git a/crates/wechat-platform/src/lib.rs b/crates/wechat-platform/src/lib.rs
+--- a/crates/wechat-platform/src/lib.rs
++++ b/crates/wechat-platform/src/lib.rs
+@@ -372,7 +372,7 @@ pub fn detach(command: &mut Command) {
+ }
+ /// PID reuse is excluded by comparing creation time and the canonical executable.
+ pub fn process_identity(pid: u32) -> Option<(String, std::path::PathBuf)> {
+-    #[cfg(target_os = "linux")]
++    #[cfg(any(target_os = "linux", target_os = "android"))]
+     {
+         let text = std::fs::read_to_string(format!("/proc/{pid}/stat")).ok()?;
+         let tail: Vec<_> = text.rsplit_once(')')?.1.split_whitespace().collect();
+@@ -427,7 +427,7 @@ pub fn publish_directory(source: &Path, destination: &Path) -> io::Result<()> {
+         let a = std::ffi::CString::new(path_bytes(source))?;
+         let b = std::ffi::CString::new(path_bytes(destination))?;
+         // musl <= 1.2.5 omits the renameat2 libc wrapper even though libc declares it.
+-        #[cfg(target_os = "linux")]
++        #[cfg(any(target_os = "linux", target_os = "android"))]
+         let result = unsafe {
+             libc::syscall(
+                 libc::SYS_renameat2,
+@@ -435,7 +435,7 @@ pub fn publish_directory(source: &Path, destination: &Path) -> io::Result<()> {
+                 a.as_ptr(),
+                 libc::c_long::from(libc::AT_FDCWD),
+                 b.as_ptr(),
+-                libc::c_ulong::from(libc::RENAME_NOREPLACE),
++                libc::RENAME_NOREPLACE as libc::c_uint,
+             )
+         };
+         #[cfg(target_os = "macos")]
